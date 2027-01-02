@@ -10,7 +10,9 @@ import {
 
 // Konfigurasi Firebase
 const firebaseConfig = {
-  apiKey: "MASUKKAN_API_KEY_FIREBASE_KAMU",
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyA2Hi6JerLlsIP7u6jaOb1f6YExD8pGYao",
   authDomain: "smarthealth-36c0c.firebaseapp.com",
   databaseURL: "https://smarthealth-36c0c-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "smarthealth-36c0c",
