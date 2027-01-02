@@ -1,103 +1,228 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f5f8fc" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
   <title>Smart Health Monitoring</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+
+  <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
-  <div class="app-shell">
+  <div class="app-layout">
+
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#">
-        <span class="brand-mark">✚</span>
-        <span><b>Health<span>Pulse</span></b><small>MONITORING SYSTEM</small></span>
-      </a>
-      <div class="nav-caption">MENU UTAMA</div>
-      <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
-      <a class="nav-item" href="#live"><span>⌁</span> Live Monitoring</a>
-      <a class="nav-item" href="#history"><span>▤</span> Riwayat Pengukuran</a>
-      <div class="sidebar-bottom">
-        <div class="device-mini">
-          <span class="pulse-dot" id="sideDot"></span>
-          <div><b>Perangkat ESP32</b><small id="sideStatus">Menunggu koneksi</small></div>
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div>
+          <h2>Health<span>Monitor</span></h2>
+          <small>SMART IOT SYSTEM</small>
         </div>
-        <div class="sidebar-foot">Smart Health Monitoring<br><span>Web Dashboard · v1.0</span></div>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="sidebar-label">MENU UTAMA</p>
+        <a href="#overview" class="nav-link active">
+          <span>▦</span> Dashboard
+        </a>
+        <a href="#monitoring" class="nav-link">
+          <span>⌁</span> Live Monitoring
+        </a>
+        <a href="#history" class="nav-link">
+          <span>▤</span> Riwayat Pengukuran
+        </a>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="connection-box">
+          <span class="connection-dot"></span>
+          <div>
+            <strong>System Online</strong>
+            <small>Monitoring aktif</small>
+          </div>
+        </div>
+        <p>Smart Health Monitoring<br>IoT Based System</p>
       </div>
     </aside>
 
     <main class="main-content">
+
       <header class="topbar">
-        <button class="menu-button" id="menuButton" aria-label="Buka menu">☰</button>
-        <div>
-          <div class="eyebrow">HEALTH MONITORING / DASHBOARD</div>
-          <h1>Dashboard Monitoring</h1>
+        <div class="topbar-left">
+          <button id="menuButton" class="menu-button">☰</button>
+          <div>
+            <p class="breadcrumb">HEALTH MONITORING / DASHBOARD</p>
+            <h1>Dashboard Monitoring</h1>
+          </div>
         </div>
+
         <div class="topbar-right">
-          <div class="connection-pill" id="connectionPill"><i></i><span id="connectionText">Menghubungkan...</span></div>
-          <div class="avatar">HM</div>
+          <div class="firebase-status" id="connectionPill">
+            <span class="connection-dot"></span>
+            <span id="connectionText">Menghubungkan Firebase...</span>
+          </div>
+          <div class="profile">HM</div>
         </div>
       </header>
 
-      <section class="welcome-row" id="overview">
-        <div>
-          <h2>Ringkasan Kondisi</h2>
-          <p>Pantau data pengukuran tubuh secara langsung melalui perangkat IoT.</p>
+      <section class="overview-section" id="overview">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">OVERVIEW</span>
+            <h2>Ringkasan Kondisi</h2>
+            <p>Pemantauan parameter kesehatan secara realtime melalui perangkat IoT.</p>
+          </div>
+          <div class="update-info">
+            <small>PEMBARUAN TERAKHIR</small>
+            <strong id="lastUpdated">Menunggu data...</strong>
+          </div>
         </div>
-        <div class="updated-box"><span>PEMBARUAN TERAKHIR</span><b id="lastUpdated">Belum ada data</b></div>
-      </section>
 
-      <section class="metric-grid">
-        <article class="metric-card">
-          <div class="metric-top"><span class="metric-icon heart">♥</span><span class="metric-label">HEART RATE</span><span class="live-tag">LIVE</span></div>
-          <div class="metric-value"><strong id="heartRate">--</strong><span>BPM</span></div>
-          <div class="metric-bottom"><span class="metric-status" id="heartStatus">Menunggu data</span><span class="metric-note">Detak jantung</span></div>
-        </article>
-        <article class="metric-card">
-          <div class="metric-top"><span class="metric-icon temp">♨</span><span class="metric-label">BODY TEMPERATURE</span><span class="live-tag">LIVE</span></div>
-          <div class="metric-value"><strong id="temperature">--</strong><span>°C</span></div>
-          <div class="metric-bottom"><span class="metric-status" id="tempStatus">Menunggu data</span><span class="metric-note">Suhu tubuh</span></div>
-        </article>
-        <article class="metric-card device-card">
-          <div class="metric-top"><span class="metric-icon device">⌁</span><span class="metric-label">DEVICE STATUS</span></div>
-          <div class="device-state"><span class="status-indicator" id="deviceIndicator"></span><strong id="deviceStatus">Menunggu</strong></div>
-          <div class="metric-bottom"><span class="metric-note" id="deviceDescription">Menunggu data dari ESP32</span></div>
-        </article>
-      </section>
+        <div class="metrics-grid">
 
-      <section class="section-heading" id="live">
-        <div><h2>Live Monitoring</h2><p>Grafik diperbarui otomatis saat data baru diterima.</p></div>
-        <span class="refresh-label"><span class="refresh-dot"></span> Sinkronisasi realtime</span>
-      </section>
+          <article class="metric-card heart-card">
+            <div class="metric-top">
+              <div class="metric-icon heart-icon">♥</div>
+              <span class="metric-label">HEART RATE</span>
+              <span class="live-badge">LIVE</span>
+            </div>
+            <div class="metric-value">
+              <span id="heartRate">--</span>
+              <small>BPM</small>
+            </div>
+            <div class="metric-bottom">
+              <span id="heartStatus" class="status-neutral">Menunggu data</span>
+              <small>Detak jantung</small>
+            </div>
+          </article>
 
-      <section class="chart-grid">
-        <article class="panel chart-panel">
-          <div class="panel-heading"><div><h3>Heart Rate</h3><p>Perubahan detak jantung</p></div><span class="unit-chip">BPM</span></div>
-          <div class="chart-wrap"><canvas id="heartChart"></canvas></div>
-        </article>
-        <article class="panel chart-panel">
-          <div class="panel-heading"><div><h3>Body Temperature</h3><p>Perubahan suhu tubuh</p></div><span class="unit-chip">°C</span></div>
-          <div class="chart-wrap"><canvas id="tempChart"></canvas></div>
-        </article>
-      </section>
+          <article class="metric-card temperature-card">
+            <div class="metric-top">
+              <div class="metric-icon temperature-icon">♨</div>
+              <span class="metric-label">TEMPERATURE</span>
+              <span class="live-badge">LIVE</span>
+            </div>
+            <div class="metric-value">
+              <span id="temperature">--</span>
+              <small>°C</small>
+            </div>
+            <div class="metric-bottom">
+              <span id="tempStatus" class="status-neutral">Menunggu data</span>
+              <small>Suhu sensor</small>
+            </div>
+          </article>
 
-      <section class="panel history-panel" id="history">
-        <div class="panel-heading history-heading"><div><h3>Riwayat Pengukuran</h3><p>Data terbaru yang diterima dari perangkat.</p></div><span class="record-count" id="recordCount">0 data</span></div>
-        <div class="table-scroll">
-          <table><thead><tr><th>WAKTU PENGUKURAN</th><th>HEART RATE</th><th>TEMPERATUR</th><th>STATUS</th></tr></thead>
-            <tbody id="historyBody"><tr><td colspan="4" class="empty-state">Belum ada data pengukuran.</td></tr></tbody>
-          </table>
+          <article class="metric-card device-card">
+            <div class="metric-top">
+              <div class="metric-icon device-icon">⌁</div>
+              <span class="metric-label">DEVICE STATUS</span>
+            </div>
+            <div class="device-value">
+              <span class="device-indicator" id="deviceIndicator"></span>
+              <strong id="deviceStatus">Menghubungkan...</strong>
+            </div>
+            <p id="deviceDescription">Memeriksa koneksi database.</p>
+          </article>
+
         </div>
       </section>
-      <footer>© 2026 Smart Health Monitoring System <span>ESP32 · Firebase · GitHub Pages</span></footer>
+
+      <section class="monitoring-section" id="monitoring">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">REALTIME DATA</span>
+            <h2>Live Monitoring</h2>
+            <p>Grafik perubahan parameter pengukuran secara langsung.</p>
+          </div>
+          <div class="sync-indicator">
+            <span class="connection-dot"></span>
+            Sinkronisasi realtime
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <article class="chart-card">
+            <div class="chart-heading">
+              <div>
+                <h3>Heart Rate</h3>
+                <p>Perubahan detak jantung</p>
+              </div>
+              <span class="chart-unit">BPM</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="heartChart"></canvas>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-heading">
+              <div>
+                <h3>Temperature</h3>
+                <p>Perubahan suhu sensor</p>
+              </div>
+              <span class="chart-unit">°C</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="tempChart"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="history-section" id="history">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">MEASUREMENT LOG</span>
+            <h2>Riwayat Pengukuran</h2>
+            <p>Data pengukuran yang tersimpan pada Firebase Realtime Database.</p>
+          </div>
+          <div class="record-counter">
+            <strong id="recordCount">0</strong>
+            <small>Total data</small>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Data Pengukuran Terakhir</h3>
+            <span class="table-live">● LIVE DATA</span>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Waktu Pengukuran</th>
+                  <th>Heart Rate</th>
+                  <th>Temperature</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr>
+                  <td colspan="4" class="empty-state">
+                    Menunggu data pengukuran...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>© 2027 Smart Health Monitoring System</p>
+        <p>Powered by ESP32 & Firebase</p>
+      </footer>
+
     </main>
   </div>
-  <div class="toast" id="toast" role="status"></div>
+
+  <div id="toast" class="toast"></div>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>
