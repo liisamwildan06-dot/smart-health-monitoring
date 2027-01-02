@@ -1,6 +1,5 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-
 import {
   getDatabase,
   ref,
@@ -9,144 +8,82 @@ import {
   onValue
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-// KONFIGURASI FIREBASE
+// ======================================
+// FIREBASE CONFIGURATION
+// ======================================
+
 const firebaseConfig = {
-  apiKey: "AIzaSyA2Hi6JerLlsIP7u6jaOb1f6YExD8pGYao",
+  apiKey: "ISI_API_KEY_FIREBASE_MILIKMU",
   authDomain: "smarthealth-36c0c.firebaseapp.com",
   databaseURL: "https://smarthealth-36c0c-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "smarthealth-36c0c",
   storageBucket: "smarthealth-36c0c.firebasestorage.app",
   messagingSenderId: "298725952583",
-  appId: "1:298725952583:web:5c9e38386227b53d2db562",
-  measurementId: "G-ZK0SDS0NVX"
+  appId: "1:298725952583:web:5c9e38386227b53d2db562"
 };
+
+const DATA_PATH = "pengukuran";
+const MAX_POINTS = 20;
+
+const el = id => document.getElementById(id);
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-const DATA_PATH = "pengukuran";
-const MAX_POINTS = 30;
+// ======================================
+// CHART
+// ======================================
 
-const el = id => document.getElementById(id);
+const heartChart = makeChart("heartChart", "#2878d4", "BPM");
+const tempChart = makeChart("tempChart", "#18a6a0", "°C");
 
-// PEMBUATAN GRAFIK
 function makeChart(canvasId, color, label) {
   const ctx = el(canvasId);
 
-  const gradient = ctx.getContext("2d")
-    .createLinearGradient(0, 0, 0, 250);
-
-  gradient.addColorStop(0, color + "35");
-  gradient.addColorStop(1, color + "00");
+  if (!ctx) return null;
 
   return new Chart(ctx, {
     type: "line",
-
     data: {
       labels: [],
       datasets: [{
         label,
         data: [],
         borderColor: color,
-        backgroundColor: gradient,
-        borderWidth: 2.5,
+        backgroundColor: color + "18",
+        borderWidth: 2,
         fill: true,
-        tension: 0.4,
-        pointRadius: 3,
-        pointHoverRadius: 6,
-        pointBackgroundColor: "#ffffff",
-        pointBorderColor: color,
-        pointBorderWidth: 2,
-        pointHoverBorderWidth: 3,
-        spanGaps: false
+        tension: .35,
+        pointRadius: 2
       }]
     },
-
     options: {
       responsive: true,
       maintainAspectRatio: false,
-
-      animation: {
-        duration: 500,
-        easing: "easeOutQuart"
-      },
-
-      interaction: {
-        intersect: false,
-        mode: "index"
-      },
-
+      animation: { duration: 250 },
       plugins: {
-        legend: {
-          display: false
-        },
-
-        tooltip: {
-          backgroundColor: "#142d4e",
-          titleColor: "#ffffff",
-          bodyColor: "#ffffff",
-          padding: 12,
-          cornerRadius: 9,
-          displayColors: false
-        }
+        legend: { display: false }
       },
-
       scales: {
         x: {
-          grid: {
-            display: false
-          },
-          border: {
-            display: false
-          },
-          ticks: {
-            color: "#8998a9",
-            maxTicksLimit: 6,
-            font: {
-              size: 10
-            }
-          }
+          grid: { display: false },
+          ticks: { color: "#9aa8b8", maxTicksLimit: 6 }
         },
-
         y: {
-          grid: {
-            color: "#edf1f6",
-            drawTicks: false
-          },
-          border: {
-            display: false,
-            dash: [4, 4]
-          },
-          ticks: {
-            color: "#8998a9",
-            padding: 10,
-            font: {
-              size: 10
-            }
-          }
+          grid: { color: "#edf1f6" },
+          ticks: { color: "#9aa8b8" }
         }
       }
     }
   });
 }
 
-const heartChart = makeChart(
-  "heartChart",
-  "#2878d4",
-  "Heart Rate"
-);
-
-const tempChart = makeChart(
-  "tempChart",
-  "#18a6a0",
-  "Temperature"
-);
-
+// ======================================
 // FORMAT WAKTU
+// ======================================
+
 function formatTime(value) {
-  if (value == null) {
-    return "Waktu tidak tersedia";
-  }
+  if (!value) return "Waktu tidak tersedia";
 
   const date = new Date(Number(value));
 
@@ -164,270 +101,190 @@ function formatTime(value) {
   });
 }
 
-// KONEKSI DATABASE
-function setConnection(online, message) {
-  el("connectionText").textContent = message;
+// ======================================
+// STATUS KONEKSI
+// ======================================
 
-  el("connectionPill")
-    .classList.toggle("online", online);
+function setConnection(online, text) {
+  el("connectionText").textContent = text;
+  el("connectionPill").classList.toggle("online", online);
+  el("sideStatus").textContent =
+    online ? "Terhubung ke database" : "Tidak terhubung";
 
-  el("sideStatus").textContent = online
-    ? "Terhubung ke database"
-    : "Tidak terhubung";
+  el("sideDot").classList.toggle("online", online);
+  el("deviceIndicator").classList.toggle("online", online);
 
-  el("sideDot")
-    .classList.toggle("online", online);
+  el("deviceStatus").textContent =
+    online ? "Terhubung" : "Offline";
 
-  el("deviceIndicator")
-    .classList.toggle("online", online);
-
-  el("deviceStatus").textContent = online
-    ? "Terhubung"
-    : "Offline";
-
-  el("deviceDescription").textContent = online
-    ? "Koneksi database aktif"
-    : "Periksa koneksi Firebase / ESP32";
+  el("deviceDescription").textContent =
+    online
+      ? "Database menerima koneksi"
+      : "Periksa koneksi Firebase / ESP32";
 }
 
-// STATUS DETAK JANTUNG
-function heartCondition(value) {
-  if (!Number.isFinite(value) || value <= 0) {
-    return "Menunggu data";
-  }
+// ======================================
+// KONDISI PARAMETER
+// ======================================
 
-  if (value < 60) {
-    return "Di bawah rentang umum";
-  }
-
-  if (value <= 100) {
-    return "Rentang istirahat umum";
-  }
-
+function heartCondition(v) {
+  if (!Number.isFinite(v)) return "Menunggu data";
+  if (v < 60) return "Di bawah rentang umum";
+  if (v <= 100) return "Rentang istirahat umum";
   return "Di atas rentang umum";
 }
 
-// STATUS SENSOR SUHU
-function tempCondition(value) {
-  if (!Number.isFinite(value) || value <= 0) {
-    return "Menunggu data";
-  }
-
-  return "Sensor suhu terbaca";
+function tempCondition(v) {
+  if (!Number.isFinite(v)) return "Menunggu data";
+  if (v < 36.1) return "Di bawah rentang umum";
+  if (v <= 37.2) return "Rentang umum";
+  return "Di atas rentang umum";
 }
 
-// WARNA STATUS
-function updateStatusStyle(element, status) {
-  element.classList.remove(
-    "status-normal",
-    "status-warning",
-    "status-neutral"
-  );
-
-  element.classList.add(status);
+function spo2Condition(v) {
+  if (!Number.isFinite(v)) return "Menunggu data";
+  if (v < 90) return "Perlu pemeriksaan";
+  if (v < 95) return "Di bawah rentang umum";
+  return "Rentang umum";
 }
 
-// MENAMPILKAN DATA
+// ======================================
+// RENDER DATA
+// ======================================
+
 function render(records) {
   const latest = records[records.length - 1];
 
   if (!latest) {
-    el("heartRate").textContent = "--";
-    el("temperature").textContent = "--";
-
-    el("heartStatus").textContent = "Menunggu data";
-    el("tempStatus").textContent = "Menunggu data";
-
-    updateStatusStyle(
-      el("heartStatus"),
-      "status-neutral"
-    );
-
-    updateStatusStyle(
-      el("tempStatus"),
-      "status-neutral"
-    );
-
-    el("lastUpdated").textContent = "Belum ada data";
-    el("recordCount").textContent = "0 data";
-
     el("historyBody").innerHTML =
       '<tr><td colspan="4" class="empty-state">Belum ada data pengukuran.</td></tr>';
 
-    heartChart.data.labels = [];
-    heartChart.data.datasets[0].data = [];
-    heartChart.update();
-
-    tempChart.data.labels = [];
-    tempChart.data.datasets[0].data = [];
-    tempChart.update();
-
+    el("recordCount").textContent = "0 data";
     return;
   }
 
   const hr = Number(latest.heart_rate);
   const temp = Number(latest.temperature);
+  const oxygen = Number(latest.spo2);
 
+  // Kartu BPM
   el("heartRate").textContent =
-    Number.isFinite(hr) && hr > 0
-      ? hr.toFixed(0)
-      : "--";
+    Number.isFinite(hr) ? hr.toFixed(0) : "--";
 
+  el("heartStatus").textContent = heartCondition(hr);
+
+  // Kartu suhu
   el("temperature").textContent =
-    Number.isFinite(temp) && temp > 0
-      ? temp.toFixed(1)
-      : "--";
+    Number.isFinite(temp) ? temp.toFixed(1) : "--";
 
-  const heartStatus = el("heartStatus");
-  const tempStatus = el("tempStatus");
+  el("tempStatus").textContent = tempCondition(temp);
 
-  heartStatus.textContent = heartCondition(hr);
-  tempStatus.textContent = tempCondition(temp);
+  // Kartu SpO2
+  el("spo2").textContent =
+    Number.isFinite(oxygen) ? oxygen.toFixed(0) : "--";
 
-  updateStatusStyle(
-    heartStatus,
-    Number.isFinite(hr) && hr > 0
-      ? (hr >= 60 && hr <= 100
-          ? "status-normal"
-          : "status-warning")
-      : "status-neutral"
+  el("spo2Status").textContent = spo2Condition(oxygen);
+
+  // Waktu update
+  el("lastUpdated").textContent = formatTime(latest.timestamp);
+
+  // Grafik BPM
+  const labels = records.map(r =>
+    new Date(Number(r.timestamp)).toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    })
   );
 
-  updateStatusStyle(
-    tempStatus,
-    Number.isFinite(temp) && temp > 0
-      ? "status-neutral"
-      : "status-neutral"
-  );
+  if (heartChart) {
+    heartChart.data.labels = labels;
+    heartChart.data.datasets[0].data =
+      records.map(r => Number(r.heart_rate));
+    heartChart.update();
+  }
 
-  el("lastUpdated").textContent =
-    formatTime(latest.timestamp);
+  // Grafik suhu
+  if (tempChart) {
+    tempChart.data.labels = labels;
+    tempChart.data.datasets[0].data =
+      records.map(r => Number(r.temperature));
+    tempChart.update();
+  }
 
-  // LABEL GRAFIK
-  const labels = records.map(record => {
-    const date = new Date(Number(record.timestamp));
+  // Riwayat pengukuran
+  el("historyBody").innerHTML =
+    records.slice().reverse().map(r => {
 
-    return Number.isNaN(date.getTime())
-      ? "-"
-      : date.toLocaleTimeString("id-ID", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit"
-        });
-  });
-
-  // GRAFIK BPM
-  heartChart.data.labels = labels;
-
-  heartChart.data.datasets[0].data =
-    records.map(record => {
-      const value = Number(record.heart_rate);
-      return Number.isFinite(value) && value > 0
-        ? value
-        : null;
-    });
-
-  heartChart.update();
-
-  // GRAFIK SUHU
-  tempChart.data.labels = labels;
-
-  tempChart.data.datasets[0].data =
-    records.map(record => {
-      const value = Number(record.temperature);
-      return Number.isFinite(value) && value > 0
-        ? value
-        : null;
-    });
-
-  tempChart.update();
-
-  // RIWAYAT PENGUKURAN
-  el("historyBody").innerHTML = records
-    .slice()
-    .reverse()
-    .map(record => {
-      const h = Number(record.heart_rate);
-      const t = Number(record.temperature);
+      const h = Number(r.heart_rate);
+      const t = Number(r.temperature);
+      const s = Number(r.spo2);
 
       return `
         <tr>
-          <td>${formatTime(record.timestamp)}</td>
-
+          <td>${formatTime(r.timestamp)}</td>
           <td class="value-cell">
-            ${Number.isFinite(h) && h > 0
-              ? h.toFixed(0) + " BPM"
-              : "--"}
+            ${Number.isFinite(h) ? h.toFixed(0) + " BPM" : "--"}
           </td>
-
           <td class="value-cell">
-            ${Number.isFinite(t) && t > 0
-              ? t.toFixed(1) + " °C"
-              : "--"}
+            ${Number.isFinite(s) ? s.toFixed(0) + " %" : "--"}
           </td>
-
-          <td>
-            <span class="table-status">
-              Data diterima
-            </span>
+          <td class="value-cell">
+            ${Number.isFinite(t) ? t.toFixed(1) + " °C" : "--"}
           </td>
+          <td><span class="table-status">Data diterima</span></td>
         </tr>
       `;
-    })
-    .join("");
+    }).join("");
 
   el("recordCount").textContent =
     `${records.length} data terbaru`;
 }
 
-// MENGAMBIL DATA FIREBASE REALTIME
+// ======================================
+// FIREBASE LISTENER
+// ======================================
+
 const readingsQuery = query(
   ref(db, DATA_PATH),
   limitToLast(MAX_POINTS)
 );
 
-onValue(
-  readingsQuery,
+onValue(readingsQuery, snapshot => {
 
-  snapshot => {
-    setConnection(true, "Firebase terhubung");
+  setConnection(true, "Firebase terhubung");
 
-    const value = snapshot.val() || {};
+  const value = snapshot.val() || {};
 
-    const records = Object.entries(value)
-      .filter(([key, item]) =>
-        item &&
-        typeof item === "object"
-      )
-      .map(([key, item]) => ({
-        key,
-        ...item
-      }))
-      .filter(record =>
-        Number.isFinite(Number(record.heart_rate)) &&
-        Number.isFinite(Number(record.temperature))
-      )
-      .sort((a, b) =>
-        Number(a.timestamp || 0) -
-        Number(b.timestamp || 0)
-      );
+  const records = Object.entries(value)
+    .map(([key, item]) => ({ key, ...item }))
+    .filter(r =>
+      Number.isFinite(Number(r.heart_rate)) &&
+      Number.isFinite(Number(r.temperature)) &&
+      Number.isFinite(Number(r.spo2))
+    )
+    .sort((a, b) =>
+      Number(a.timestamp || 0) - Number(b.timestamp || 0)
+    );
 
-    render(records);
-  },
+  render(records);
 
-  error => {
-    console.error("Firebase error:", error);
+}, error => {
 
-    setConnection(false, "Koneksi bermasalah");
+  console.error("Firebase listener error:", error);
 
-    el("toast").textContent =
-      "Tidak dapat membaca data Firebase. Periksa konfigurasi dan aturan database.";
+  setConnection(false, "Koneksi bermasalah");
 
-    el("toast").classList.add("show");
-  }
-);
+  el("toast").textContent =
+    "Tidak dapat membaca data Firebase.";
 
-// MENU MOBILE
+  el("toast").classList.add("show");
+});
+
+// ======================================
+// MENU NAVIGASI
+// ======================================
+
 el("menuButton").addEventListener("click", () => {
   el("sidebar").classList.toggle("open");
 });
