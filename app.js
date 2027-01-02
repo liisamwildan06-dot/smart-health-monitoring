@@ -13,13 +13,17 @@ import {
 // ======================================
 
 const firebaseConfig = {
-  apiKey: "ISI_API_KEY_FIREBASE_MILIKMU",
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyA2Hi6JerLlsIP7u6jaOb1f6YExD8pGYao",
   authDomain: "smarthealth-36c0c.firebaseapp.com",
   databaseURL: "https://smarthealth-36c0c-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "smarthealth-36c0c",
   storageBucket: "smarthealth-36c0c.firebasestorage.app",
   messagingSenderId: "298725952583",
-  appId: "1:298725952583:web:5c9e38386227b53d2db562"
+  appId: "1:298725952583:web:5c9e38386227b53d2db562",
+  measurementId: "G-ZK0SDS0NVX"
+};
 };
 
 const DATA_PATH = "pengukuran";
